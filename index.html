@@ -3,98 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelPro Toolkit — PNR Formatter & Quotation Maker</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>TravelPro VIP — PNR Formatter &amp; Luxury Quotation Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --gold-start: #f3e5ab;
+      --gold-mid: #d4af37;
+      --gold-end: #aa7c11;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f2ed;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(212, 175, 55, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(15, 23, 42, 0.05) 0px, transparent 50%);
+    }
+    .font-luxury {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .font-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #b48618 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #f6e7b4 0%, #d4af37 60%, #c59624 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .vip-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 12px 35px -12px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .obsidian-panel {
+      background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.12), transparent 55%), #0b101b;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      .print-shadow { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      .print-shadow { box-shadow: none !important; border: 1px solid #d4af37 !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<body class="text-slate-800 min-h-screen antialiased selection:bg-amber-200 selection:text-slate-950">
 
-  <!-- Top Navigation -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 no-print">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-lg">TP</div>
+  <!-- Toast Notification -->
+  <div id="vipToast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 no-print">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-950 text-amber-100 border border-amber-400/40 shadow-2xl text-xs font-semibold">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span id="vipToastText">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Top Luxury Navigation -->
+  <header class="obsidian-panel text-white border-b border-amber-500/25 sticky top-0 z-40 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl gold-gradient text-slate-950 font-luxury font-bold flex items-center justify-center text-xl shadow-lg shadow-amber-500/20 ring-1 ring-amber-200/60">
+          TP
+        </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight">TravelPro Agent Toolkit</h1>
-          <p class="text-xs text-slate-400">PNR Text Formatter • Branded Quotation & Margin Maker</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TravelPro <span class="gold-text font-luxury text-xl italic pr-0.5">VIP</span> Suite</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              Concierge Edition
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">GDS PNR Formatter • Bespoke Quotation &amp; Margin Studio</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 bg-slate-800 p-1 rounded-xl">
-        <button id="tab-pnr" onclick="switchTab('pnr')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950 transition">
-          PNR Formatter
+
+      <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="tab-pnr" type="button" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold gold-gradient text-slate-950 shadow-sm transition-all">
+          <i data-lucide="plane" class="w-4 h-4"></i>
+          <span>PNR Formatter</span>
         </button>
-        <button id="tab-quote" onclick="switchTab('quote')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition">
-          Quotation Maker
+        <button id="tab-quote" type="button" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-200 transition-all">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Quotation Maker</span>
         </button>
-        <button id="tab-branding" onclick="switchTab('branding')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition">
-          Agency Branding
+        <button id="tab-branding" type="button" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-200 transition-all">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span>Branding</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
 
     <!-- ================= TAB 1: PNR FORMATTER ================= -->
     <section id="section-pnr" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Input Panel -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-        <div class="flex items-center justify-between mb-3">
+      <div class="vip-card rounded-2xl p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Raw GDS PNR / Flight Lines</h2>
-            <p class="text-xs text-slate-500">Sabre, Galileo, ya Amadeus lines paste karein</p>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <h2 class="text-base font-bold text-slate-900">Raw GDS PNR / Flight Lines</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 pl-4">Sabre, Galileo, ya Amadeus lines paste karein</p>
           </div>
-          <button onclick="loadSamplePNR()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-            Sample PNR Load Karein
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="clearPnrBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
+              Clear
+            </button>
+            <button id="loadSampleBtn" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 transition flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Sample PNR Load</span>
+            </button>
+          </div>
         </div>
 
-        <textarea id="pnrInput" rows="10" oninput="formatPNR()" placeholder="Example:
+        <textarea id="pnrInput" rows="10" placeholder="Example:
 1. PK 211 L 15JAN LHE DXB HK1 0930 1215
 2. SV 805 Y 20JAN JED LHE HK1 0145 0830"
-          class="w-full rounded-xl border border-slate-300 p-3.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50"></textarea>
+          class="w-full rounded-xl border border-slate-200 p-4 text-sm font-code focus:outline-none focus:ring-2 focus:ring-amber-500/60 focus:border-amber-500 bg-slate-50/80 text-slate-800 placeholder:text-slate-400 transition"></textarea>
 
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Passenger Name (Optional)</label>
-            <input id="pnrPax" type="text" oninput="formatPNR()" placeholder="e.g. MUHAMMAD UMER"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <label for="pnrPax" class="block text-xs font-semibold text-slate-600 mb-1.5">Passenger Name (Auto-Detected)</label>
+            <input id="pnrPax" type="text" placeholder="e.g. MUHAMMAD UMER"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/60 focus:border-amber-500 transition" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Language Style</label>
-            <select id="pnrLang" onchange="formatPNR()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label for="pnrLang" class="block text-xs font-semibold text-slate-600 mb-1.5">Language Style</label>
+            <select id="pnrLang" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/60 focus:border-amber-500 transition">
               <option value="roman">Roman Urdu + English</option>
               <option value="en">Clean English</option>
             </select>
           </div>
         </div>
+
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="pnrRef" class="block text-[11px] font-semibold text-slate-600 mb-1">PNR / Booking Ref</label>
+            <input id="pnrRef" type="text" placeholder="Auto / e.g. X7K9M2"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-code uppercase focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+          </div>
+          <div>
+            <label for="pnrTicketNo" class="block text-[11px] font-semibold text-slate-600 mb-1">Ticket # (Optional)</label>
+            <input id="pnrTicketNo" type="text" placeholder="Auto / e.g. 065-..."
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-code focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+          </div>
+          <div>
+            <label for="pnrBaggage" class="block text-[11px] font-semibold text-slate-600 mb-1">Baggage Allowance</label>
+            <select id="pnrBaggage" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/60">
+              <option value="auto">Auto-Detect</option>
+              <option value="30 KG Checked + 7 KG Hand">30 KG + 7 KG Hand</option>
+              <option value="2 Pieces (23 KG each)">2 Pieces (23 KG × 2)</option>
+              <option value="20 KG Checked + 7 KG Hand">20 KG + 7 KG Hand</option>
+              <option value="40 KG Checked + 7 KG Hand">40 KG + 7 KG Hand</option>
+              <option value="7 KG Hand Carry Only">7 KG Hand Carry Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-600">
+            <input id="autoSyncQuote" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <span>PNR paste karte hi Quotation mein ticket details auto-add karein</span>
+          </label>
+        </div>
       </div>
 
       <!-- Output Panel -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+      <div class="vip-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Clean WhatsApp Flight Summary</h2>
-              <p class="text-xs text-slate-500">Customer ko bhejne ke liye ready message</p>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <h2 class="text-base font-bold text-slate-900">VIP WhatsApp Flight Summary</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5 pl-4">Customer ko bhejne ke liye ready luxury message</p>
             </div>
-            <button onclick="copyPNROutput()" id="copyPnrBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              Copy WhatsApp Text
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="syncToQuoteBtn" type="button" class="px-3.5 py-2 rounded-xl gold-gradient hover:brightness-95 text-slate-950 text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                <span>Add to Quotation</span>
+              </button>
+              <button id="copyPnrBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy WhatsApp Text</span>
+              </button>
+            </div>
           </div>
 
-          <pre id="pnrOutput" class="w-full min-h-[260px] whitespace-pre-wrap rounded-xl bg-slate-900 text-emerald-300 p-4 text-sm leading-relaxed font-sans"></pre>
+          <!-- Auto-detected VIP Ticket Details Strip -->
+          <div id="detectedTicketStrip" class="hidden mb-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-800"></div>
+
+          <div class="rounded-2xl overflow-hidden border border-slate-800 shadow-inner obsidian-panel">
+            <div class="px-4 py-2.5 border-b border-slate-800/90 flex items-center justify-between bg-slate-950/60">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-200/80">Itinerary Preview</span>
+              </div>
+              <span id="segmentCount" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">0 Flights Detected</span>
+            </div>
+            <pre id="pnrOutput" class="w-full min-h-[255px] whitespace-pre-wrap p-5 text-sm leading-relaxed font-sans text-emerald-300/95"></pre>
+          </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>24h time automatically 12h AM/PM mein convert hota hai</span>
-          <span id="segmentCount" class="font-semibold text-slate-700">0 Flights Detected</span>
+        <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+            24h time automatically 12h AM/PM mein convert hota hai
+          </span>
+          <span class="text-[11px] font-medium text-slate-400">14+ Airlines Supported</span>
         </div>
       </div>
     </section>
@@ -107,61 +233,83 @@
         <div class="lg:col-span-5 space-y-5 no-print">
 
           <!-- Rate & Margin Helper -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <h3 class="text-sm font-bold text-slate-900 mb-3">Quick Currency & Profit Margin Calculator</h3>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Foreign Amt</label>
-                <input id="calcForeign" type="number" value="1500" oninput="calcMargin()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Rate (PKR)</label>
-                <input id="calcRate" type="number" value="74.5" step="0.1" oninput="calcMargin()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Profit (PKR)</label>
-                <input id="calcProfit" type="number" value="12000" oninput="calcMargin()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm" />
+          <div class="vip-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <i data-lucide="coins" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Currency &amp; Profit Margin Calculator</h3>
               </div>
             </div>
-            <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <p class="text-[11px] text-amber-800 font-medium">Final Quote Amount (PKR)</p>
-                <p id="calcFinalPkr" class="text-base font-black text-amber-950">PKR 123,750</p>
+                <label for="calcForeign" class="block text-[11px] font-semibold text-slate-600 mb-1">Foreign Amt</label>
+                <input id="calcForeign" type="number" value="1500" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
               </div>
-              <button onclick="applyCalcToItem()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
+              <div>
+                <label for="calcRate" class="block text-[11px] font-semibold text-slate-600 mb-1">Rate (PKR)</label>
+                <input id="calcRate" type="number" value="74.5" step="0.1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+              </div>
+              <div>
+                <label for="calcProfit" class="block text-[11px] font-semibold text-slate-600 mb-1">Profit (PKR)</label>
+                <input id="calcProfit" type="number" value="12000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+              </div>
+            </div>
+
+            <div class="mt-3.5 p-3.5 rounded-xl bg-gradient-to-r from-amber-50 via-amber-50/70 to-white border border-amber-200/80 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-amber-800 font-semibold uppercase tracking-wider">Final Quote Amount</p>
+                <p id="calcFinalPkr" class="text-lg font-black text-slate-950 tabular-nums">PKR 123,750</p>
+              </div>
+              <button id="applyCalcBtn" type="button" class="px-3.5 py-2 rounded-xl gold-gradient hover:brightness-95 text-slate-950 text-xs font-bold shadow-sm transition">
                 Add to Quote
               </button>
             </div>
           </div>
 
           <!-- Client & Package Builder -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">Client & Package Details</h3>
+          <div class="vip-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Client &amp; Package Details</h3>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name</label>
-                <input id="clientName" type="text" value="Tariq Mahmood" oninput="renderQuote()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label for="clientName" class="block text-xs font-semibold text-slate-600 mb-1">Client Name</label>
+                <input id="clientName" type="text" value="Tariq Mahmood" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Package / Service Title</label>
-                <input id="quoteTitle" type="text" value="14 Days Ramadan Umrah Package" oninput="renderQuote()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label for="quoteTitle" class="block text-xs font-semibold text-slate-600 mb-1">Package / Service Title</label>
+                <input id="quoteTitle" type="text" value="14 Days Ramadan Umrah Package" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-100">
+            <div class="pt-3 border-t border-slate-100">
               <p class="text-xs font-semibold text-slate-700 mb-2">Add Line Item (Flight / Hotel / Visa)</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="itemDesc" type="text" placeholder="e.g. Makkah Hotel (7 Nights)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-                <input id="itemAmt" type="number" placeholder="Amount PKR" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <input id="itemDesc" type="text" placeholder="e.g. Makkah Hotel (7 Nights)" class="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+                <input id="itemAmt" type="number" placeholder="Amount PKR" class="rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
               </div>
-              <button onclick="addQuoteItem()" class="mt-2.5 w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              <button id="addItemBtn" type="button" class="mt-2.5 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-200 text-xs font-bold tracking-wide transition border border-slate-800">
                 + Add Item to Quotation
               </button>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Terms & Inclusions Note</label>
-              <textarea id="quoteNote" rows="2" oninput="renderQuote()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">Includes visa processing, return air ticket, and ground transport. Rates subject to seat/room availability.</textarea>
+              <label for="quoteNote" class="block text-xs font-semibold text-slate-600 mb-1">Terms &amp; Inclusions Note</label>
+              <textarea id="quoteNote" rows="2" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/50">Includes visa processing, return air ticket, and ground transport. Rates subject to seat/room availability.</textarea>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-700">
+                <input id="includeFlightsOnQuote" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+                <span>Quotation par PNR Flight &amp; Ticket Details show karein</span>
+              </label>
             </div>
           </div>
         </div>
@@ -169,55 +317,79 @@
         <!-- Right Live Quotation Preview -->
         <div class="lg:col-span-7">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2 no-print">
-            <span class="text-xs font-semibold text-slate-500">Live Branded Quotation Preview</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-600"></i>
+              Live Luxury Quotation Preview
+            </span>
             <div class="flex gap-2">
-              <button onclick="copyQuoteWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                Copy for WhatsApp
+              <button id="copyQuoteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Copy for WhatsApp</span>
               </button>
-              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                Print / Save PDF
+              <button id="printQuoteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-200 text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-amber-500/20">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print / Save PDF</span>
               </button>
             </div>
           </div>
 
-          <div id="quotationCard" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden print-shadow">
+          <div id="quotationCard" class="bg-white rounded-2xl shadow-xl border border-amber-500/25 overflow-hidden print-shadow">
             <!-- Brand Banner -->
-            <div id="quoteHeader" class="p-6 text-white flex flex-wrap items-center justify-between gap-4 bg-slate-900">
-              <div class="flex items-center gap-3.5">
-                <img id="previewLogo" src="" alt="Logo" class="hidden w-12 h-12 rounded-xl object-cover bg-white p-1" />
+            <div id="quoteHeader" class="p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4 bg-slate-950 relative overflow-hidden">
+              <div class="absolute inset-0 opacity-20 pointer-events-none" style="background: radial-gradient(circle at top right, #d4af37 0%, transparent 60%);"></div>
+              <div class="flex items-center gap-4 relative z-10">
+                <img id="previewLogo" src="" alt="Agency Logo" class="hidden w-14 h-14 rounded-xl object-cover bg-white p-1 ring-2 ring-amber-400/50 shadow-lg" />
                 <div>
-                  <h2 id="previewAgency" class="text-xl font-extrabold tracking-tight">Golan International Travel & Tourism</h2>
-                  <p id="previewLicense" class="text-xs text-slate-300">DTS License #12729 • Toba Tek Singh</p>
+                  <h2 id="previewAgency" class="font-luxury text-2xl sm:text-[26px] font-bold tracking-wide text-amber-50 leading-tight">Golan International Travel &amp; Tourism</h2>
+                  <p id="previewLicense" class="text-xs text-amber-200/80 mt-0.5 tracking-wide">DTS License #12729 • Toba Tek Singh</p>
                 </div>
               </div>
-              <div class="text-right text-xs text-slate-200">
-                <p class="font-bold uppercase tracking-wider text-amber-300">Official Quotation</p>
-                <p id="previewPhone" class="mt-0.5">+92 341-6909324</p>
-                <p id="previewEmail">Golaninternational322@gmail.com</p>
+              <div class="text-left sm:text-right text-xs text-slate-200 relative z-10">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-1.5">
+                  Official Quotation
+                </span>
+                <p id="previewPhone" class="font-medium text-white">+92 341-6909324</p>
+                <p id="previewEmail" class="text-slate-300">Golaninternational322@gmail.com</p>
               </div>
             </div>
 
+            <!-- Thin Gold Accent Bar -->
+            <div class="h-1 w-full gold-gradient"></div>
+
             <!-- Quotation Body -->
-            <div class="p-6 space-y-5">
+            <div class="p-6 sm:p-7 space-y-6">
               <div class="flex flex-wrap justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Prepared For</p>
-                  <p id="previewClient" class="text-base font-bold text-slate-900">Tariq Mahmood</p>
+                  <p class="text-[10px] uppercase tracking-widest text-amber-700 font-bold">Prepared For</p>
+                  <p id="previewClient" class="text-lg font-bold text-slate-900 mt-0.5">Tariq Mahmood</p>
                 </div>
-                <div class="text-right">
-                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Package / Subject</p>
-                  <p id="previewTitle" class="text-sm font-bold text-slate-800">14 Days Ramadan Umrah Package</p>
+                <div class="sm:text-right">
+                  <p class="text-[10px] uppercase tracking-widest text-amber-700 font-bold">Package / Subject</p>
+                  <p id="previewTitle" class="text-sm font-bold text-slate-800 mt-0.5">14 Days Ramadan Umrah Package</p>
+                  <p id="previewDate" class="text-[11px] text-slate-400 mt-0.5"></p>
                 </div>
+              </div>
+
+              <!-- Auto-Synced Flight & Ticket Details Block -->
+              <div id="quoteFlightBlock" class="hidden rounded-xl border border-amber-500/25 bg-slate-50/80 p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                    <i data-lucide="plane" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>Flight &amp; Ticket Details</span>
+                  </span>
+                  <span id="quoteFlightMeta" class="text-[11px] font-code font-semibold text-slate-600"></span>
+                </div>
+                <div id="quoteFlightRows" class="space-y-1.5 text-xs text-slate-700"></div>
               </div>
 
               <!-- Items Table -->
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
-                    <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                      <th class="py-2">Description</th>
-                      <th class="py-2 text-right">Amount (PKR)</th>
-                      <th class="py-2 text-right no-print w-12">Action</th>
+                    <tr class="border-b-2 border-amber-500/20 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-2.5">Description</th>
+                      <th class="py-2.5 text-right">Amount (PKR)</th>
+                      <th class="py-2.5 text-right no-print w-12">Action</th>
                     </tr>
                   </thead>
                   <tbody id="quoteItemsBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -225,19 +397,28 @@
               </div>
 
               <!-- Total -->
-              <div class="flex justify-end pt-2">
-                <div class="w-full sm:w-64 bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <div class="flex items-center justify-between text-sm font-bold text-slate-900">
-                    <span>Total Estimate</span>
-                    <span id="previewTotal" class="text-lg font-black text-slate-950">PKR 0</span>
+              <div class="flex justify-end pt-1">
+                <div class="w-full sm:w-72 bg-gradient-to-br from-slate-950 to-slate-900 text-white rounded-xl p-4 border border-amber-500/30 shadow-md">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Total Estimate</span>
+                    <span id="previewTotal" class="text-xl font-black text-amber-300 tabular-nums">PKR 0</span>
                   </div>
                 </div>
               </div>
 
               <!-- Notes -->
-              <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl p-3.5 text-xs text-slate-700">
-                <p class="font-bold text-slate-900 mb-1">Notes & Terms:</p>
-                <p id="previewNote"></p>
+              <div class="bg-amber-50/60 border border-amber-200/70 rounded-xl p-4 text-xs text-slate-700">
+                <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-700"></i>
+                  <span>Notes &amp; Terms</span>
+                </p>
+                <p id="previewNote" class="leading-relaxed"></p>
+              </div>
+
+              <!-- Luxury Footer -->
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span id="previewFooterAgency">Golan International Travel &amp; Tourism</span>
+                <span class="italic">Crafted with precision for your journey</span>
               </div>
             </div>
           </div>
@@ -247,49 +428,62 @@
 
     <!-- ================= TAB 3: AGENCY BRANDING ================= -->
     <section id="section-branding" class="hidden max-w-2xl mx-auto">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Agency Branding Settings</h2>
-          <p class="text-xs text-slate-500">Apni agency ki details save karein — har quotation par automatic apply hongi</p>
+      <div class="vip-card rounded-2xl p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="crown" class="w-5 h-5 text-amber-600"></i>
+              <h2 class="text-lg font-bold text-slate-900">Agency Branding Settings</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Apni agency ki details save karein — browser mein permanent save rahengi aur har quotation par apply hongi.</p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Agency Name</label>
-            <input id="brandName" type="text" value="Golan International Travel & Tourism" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label for="brandName" class="block text-xs font-semibold text-slate-600 mb-1">Agency Name</label>
+            <input id="brandName" type="text" value="Golan International Travel & Tourism" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">License / Tagline</label>
-            <input id="brandLicense" type="text" value="DTS License #12729 • Toba Tek Singh" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label for="brandLicense" class="block text-xs font-semibold text-slate-600 mb-1">License / Tagline</label>
+            <input id="brandLicense" type="text" value="DTS License #12729 • Toba Tek Singh" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
-            <input id="brandPhone" type="text" value="+92 341-6909324" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label for="brandPhone" class="block text-xs font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
+            <input id="brandPhone" type="text" value="+92 341-6909324" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-            <input id="brandEmail" type="text" value="Golaninternational322@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label for="brandEmail" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+            <input id="brandEmail" type="text" value="Golaninternational322@gmail.com" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Header Color Theme</label>
-            <select id="brandTheme" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="bg-slate-900">Midnight Slate</option>
-              <option value="bg-emerald-900">Emerald Green</option>
-              <option value="bg-blue-950">Deep Navy</option>
+            <label for="brandTheme" class="block text-xs font-semibold text-slate-600 mb-1">Header Color Theme</label>
+            <select id="brandTheme" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+              <option value="bg-slate-950">Midnight Obsidian</option>
+              <option value="bg-emerald-950">Royal Emerald</option>
+              <option value="bg-blue-950">Imperial Navy</option>
               <option value="bg-amber-950">Warm Espresso</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Agency Logo (PNG/JPG)</label>
-            <input id="brandLogoInput" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900" />
+            <label for="brandLogoInput" class="block text-xs font-semibold text-slate-600 mb-1">Agency Logo (PNG/JPG)</label>
+            <input id="brandLogoInput" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 transition" />
           </div>
         </div>
 
-        <div class="pt-2 flex items-center gap-3">
-          <button onclick="saveBranding()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold transition">
-            Save Branding
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="saveBrandBtn" type="button" class="px-5 py-2.5 rounded-xl gold-gradient hover:brightness-95 text-slate-950 text-sm font-bold shadow-sm transition">
+              Save Branding
+            </button>
+            <span id="brandSavedMsg" class="text-xs font-semibold text-emerald-700 hidden flex items-center gap-1">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              Saved permanently!
+            </span>
+          </div>
+          <button id="resetBrandBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+            Reset Default
           </button>
-          <span id="brandSavedMsg" class="text-xs font-semibold text-emerald-600 hidden">Saved!</span>
         </div>
       </div>
     </section>
@@ -308,10 +502,66 @@
       G9: "Air Arabia",
       PA: "Airblue",
       ER: "SereneAir",
-      '9P': "AirSial",
+      PF: "AirSial",
+      '9P': "Fly Jinnah",
       WY: "Oman Air",
       GF: "Gulf Air",
-      TK: "Turkish Airlines"
+      TK: "Turkish Airlines",
+      KU: "Kuwait Airways",
+      J9: "Jazeera Airways",
+      BA: "British Airways",
+      VS: "Virgin Atlantic",
+      UL: "SriLankan Airlines",
+      TG: "Thai Airways",
+      MH: "Malaysia Airlines",
+      OD: "Batik Air",
+      PC: "Pegasus Airlines"
+    };
+
+    const AIRPORTS = {
+      LHE: "Lahore",
+      KHI: "Karachi",
+      ISB: "Islamabad",
+      PEW: "Peshawar",
+      MUX: "Multan",
+      SKT: "Sialkot",
+      LYP: "Faisalabad",
+      UET: "Quetta",
+      JED: "Jeddah",
+      MED: "Madinah",
+      RUH: "Riyadh",
+      DMM: "Dammam",
+      DXB: "Dubai",
+      AUH: "Abu Dhabi",
+      SHJ: "Sharjah",
+      DOH: "Doha",
+      MCT: "Muscat",
+      BAH: "Bahrain",
+      KWI: "Kuwait",
+      IST: "Istanbul",
+      SAW: "Istanbul Sabiha",
+      LHR: "London Heathrow",
+      LGW: "London Gatwick",
+      MAN: "Manchester",
+      BHX: "Birmingham",
+      YYZ: "Toronto",
+      JFK: "New York",
+      KUL: "Kuala Lumpur",
+      BKK: "Bangkok",
+      CMB: "Colombo",
+      BAK: "Baku",
+      GYD: "Baku"
+    };
+
+    const CABIN_MAP = {
+      F: "First Class", A: "First Class", P: "First Class",
+      J: "Business Class", C: "Business Class", D: "Business Class", I: "Business Class", Z: "Business Class",
+      W: "Premium Economy"
+    };
+
+    const STATUS_MAP = {
+      HK: "Confirmed", KK: "Confirmed", TK: "Confirmed", KL: "Confirmed",
+      HL: "Waitlist", WL: "Waitlist", RQ: "On Request", UC: "Unable", HX: "Cancelled"
     };
 
     const MONTHS = {
@@ -319,33 +569,103 @@
       JUL: "Jul", AUG: "Aug", SEP: "Sep", OCT: "Oct", NOV: "Nov", DEC: "Dec"
     };
 
+    const DEFAULT_BRAND = {
+      name: "Golan International Travel & Tourism",
+      license: "DTS License #12729 • Toba Tek Singh",
+      phone: "+92 341-6909324",
+      email: "Golaninternational322@gmail.com",
+      theme: "bg-slate-950",
+      logo: ""
+    };
+
     let quoteItems = [
-      { desc: "Return Air Ticket (LHE - JED)", amount: 145000 },
+      { desc: "Return Air Ticket (LHE - JED)", amount: 145000, isAutoTicket: true },
       { desc: "Makkah & Madinah Hotel Stay", amount: 95000 },
       { desc: "Umrah Visa & Ground Transport", amount: 42000 }
     ];
 
+    let parsedTicketState = {
+      segments: [],
+      pax: "",
+      pnrRef: "",
+      ticketNo: "",
+      baggage: ""
+    };
+
     let logoDataUrl = "";
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("vipToast");
+      const text = document.getElementById("vipToastText");
+      text.textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function copyTextSafe(text, successMessage) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMessage);
+        }).catch(() => {
+          fallbackCopy(text, successMessage);
+        });
+      } else {
+        fallbackCopy(text, successMessage);
+      }
+    }
+
+    function fallbackCopy(text, successMessage) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMessage);
+      } catch (e) {
+        showToast("Copy nahi ho saka, manually select karein.");
+      }
+      document.body.removeChild(ta);
+    }
 
     function switchTab(tab) {
       ["pnr", "quote", "branding"].forEach(t => {
         document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
-          btn.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-950 transition";
+          btn.className = "flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold gold-gradient text-slate-950 shadow-sm transition-all";
         } else {
-          btn.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition";
+          btn.className = "flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-200 transition-all";
         }
       });
       if (tab === "quote") renderQuote();
     }
 
     function loadSamplePNR() {
-      document.getElementById("pnrPax").value = "MUHAMMAD UMER";
       document.getElementById("pnrInput").value =
-`1. SV 805 Y 15JAN LHE JED HK1 0215 0545
-2. SV 804 Y 29JAN JED LHE HK1 1630 2350`;
-      formatPNR();
+`RLOC: X7K9M2
+1.1KHAN/MUHAMMAD UMER MR
+1. SV 805 Y 15JAN LHE JED HK1 0215 0545 30KG
+2. SV 804 Y 29JAN JED LHE HK1 1630 2350 30KG
+TKT: 065-2481903412`;
+      formatPNR(true);
+    }
+
+    function clearPNR() {
+      document.getElementById("pnrInput").value = "";
+      document.getElementById("pnrPax").value = "";
+      document.getElementById("pnrRef").value = "";
+      document.getElementById("pnrTicketNo").value = "";
+      document.getElementById("pnrBaggage").value = "auto";
+      formatPNR(false);
     }
 
     function to12Hour(hhmm) {
@@ -357,16 +677,95 @@
       return `${h}:${m} ${ampm}`;
     }
 
-    function formatPNR() {
+    function calcDurationText(depHHMM, arrHHMM) {
+      if (!/^\d{4}$/.test(depHHMM) || !/^\d{4}$/.test(arrHHMM)) return "";
+      const dMins = parseInt(depHHMM.slice(0, 2), 10) * 60 + parseInt(depHHMM.slice(2, 4), 10);
+      const aMins = parseInt(arrHHMM.slice(0, 2), 10) * 60 + parseInt(arrHHMM.slice(2, 4), 10);
+      const nextDay = aMins < dMins;
+      const diff = nextDay ? (1440 - dMins + aMins) : (aMins - dMins);
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      return { text: `${h}h ${m}m`, nextDay };
+    }
+
+    function formatAirport(code) {
+      return AIRPORTS[code] ? `${AIRPORTS[code]} (${code})` : code;
+    }
+
+    function extractMetadataFromRaw(raw) {
+      let detectedPax = "";
+      let detectedRef = "";
+      let detectedTkt = "";
+      let detectedBag = "";
+
+      const paxMatch = raw.match(/(?:^|\n)\s*(?:\d+\.\d*|NM\d)\s*([A-Z]+\/[A-Z ]+?)(?=\s+(?:MR|MRS|MS|MISS|MSTR|CHD|INF)(?=\s|\n|$)|\n|$)/im);
+      if (paxMatch) {
+        const parts = paxMatch[1].trim().split("/");
+        if (parts.length === 2) {
+          detectedPax = `${parts[1].trim()} ${parts[0].trim()}`.replace(/\s+/g, " ").toUpperCase();
+        } else {
+          detectedPax = paxMatch[1].trim().toUpperCase();
+        }
+      }
+
+      const refMatch = raw.match(/(?:RLOC|PNR|REF|BOOKING)\s*[:\-#]?\s*([A-Z0-9]{6})\b/i)
+        || raw.match(/(?:^|\n)\s*([A-Z0-9]{6})\s*(?=\n|$)/m);
+      if (refMatch) {
+        const candidate = refMatch[1].toUpperCase();
+        if (!/^\d{6}$/.test(candidate) && /[A-Z]/.test(candidate)) {
+          detectedRef = candidate;
+        }
+      }
+
+      const tktMatch = raw.match(/(?:TKT|TKNE|TE|FA\s+PAX)?\s*[:\-#]?\s*(\d{3}[-\s]?\d{10})\b/i);
+      if (tktMatch) {
+        detectedTkt = tktMatch[1].replace(/\s+/g, "-");
+      }
+
+      const bagMatch = raw.match(/\b(\d{2})\s*(?:KG|KGS|K)\b/i);
+      const pcMatch = raw.match(/\b(\d)\s*(?:PC|PCS|PIECE|PIECES)\b/i);
+      if (bagMatch) {
+        detectedBag = `${bagMatch[1]} KG Checked + 7 KG Hand`;
+      } else if (pcMatch) {
+        detectedBag = `${pcMatch[1]} Piece(s) Checked`;
+      }
+
+      return { detectedPax, detectedRef, detectedTkt, detectedBag };
+    }
+
+    function formatPNR(autoPopulate = false) {
       const raw = document.getElementById("pnrInput").value.trim();
-      const pax = document.getElementById("pnrPax").value.trim().toUpperCase();
       const lang = document.getElementById("pnrLang").value;
       const outEl = document.getElementById("pnrOutput");
       const countEl = document.getElementById("segmentCount");
+      const stripEl = document.getElementById("detectedTicketStrip");
+
+      if (autoPopulate && raw) {
+        const meta = extractMetadataFromRaw(raw);
+        if (meta.detectedPax) document.getElementById("pnrPax").value = meta.detectedPax;
+        if (meta.detectedRef) document.getElementById("pnrRef").value = meta.detectedRef;
+        if (meta.detectedTkt) document.getElementById("pnrTicketNo").value = meta.detectedTkt;
+        if (meta.detectedBag) {
+          const bagSel = document.getElementById("pnrBaggage");
+          const matchedOpt = Array.from(bagSel.options).find(o => o.value === meta.detectedBag);
+          if (matchedOpt) bagSel.value = meta.detectedBag;
+        }
+      }
+
+      const pax = document.getElementById("pnrPax").value.trim().toUpperCase();
+      const pnrRef = document.getElementById("pnrRef").value.trim().toUpperCase();
+      const ticketNo = document.getElementById("pnrTicketNo").value.trim();
+      const bagChoice = document.getElementById("pnrBaggage").value;
+      const autoMeta = raw ? extractMetadataFromRaw(raw) : { detectedBag: "" };
+      const baggage = bagChoice !== "auto" ? bagChoice : (autoMeta.detectedBag || "As per Airline Policy");
 
       if (!raw) {
-        outEl.textContent = "Yahan GDS PNR lines paste karein — output automatically yahan ban jayega.";
+        outEl.textContent = "Yahan GDS PNR lines paste karein — ticket details automatically detect ho jayengi.";
         countEl.textContent = "0 Flights Detected";
+        stripEl.classList.add("hidden");
+        stripEl.innerHTML = "";
+        parsedTicketState = { segments: [], pax, pnrRef, ticketNo, baggage };
+        renderQuote();
         return;
       }
 
@@ -374,62 +773,138 @@
       const segments = [];
 
       for (const line of lines) {
-        // Match pattern like: 1. SV 805 Y 15JAN LHE JED HK1 0215 0545
-        const match = line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+[A-Z]{1,2}\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i);
+        const match = line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+([A-Z]{1,2})\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b([A-Z]{2})\d?\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i)
+          || line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+([A-Z]{1,2})\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i);
         if (match) {
+          const hasStatus = match.length === 11;
           const code = match[1].toUpperCase();
           const flightNo = `${code}-${match[2]}`;
-          const day = match[3];
-          const mon = MONTHS[match[4].toUpperCase()] || match[4].toUpperCase();
-          const origin = match[5].toUpperCase();
-          const dest = match[6].toUpperCase();
-          const dep = to12Hour(match[7]);
-          const arr = to12Hour(match[8]);
+          const bookingClass = match[3].toUpperCase();
+          const cabin = CABIN_MAP[bookingClass] || "Economy Class";
+          const day = match[4];
+          const mon = MONTHS[match[5].toUpperCase()] || match[5].toUpperCase();
+          const origin = match[6].toUpperCase();
+          const dest = match[7].toUpperCase();
+          const statusCode = hasStatus ? match[8].toUpperCase() : "HK";
+          const statusLabel = STATUS_MAP[statusCode] || "Confirmed";
+          const depRaw = hasStatus ? match[9] : match[8];
+          const arrRaw = hasStatus ? match[10] : match[9];
+          const dep = to12Hour(depRaw);
+          const arr = to12Hour(arrRaw);
+          const dur = calcDurationText(depRaw, arrRaw);
           const airline = AIRLINES[code] || code;
-          segments.push({ airline, flightNo, date: `${day} ${mon}`, origin, dest, dep, arr });
+          segments.push({
+            airline, code, flightNo, bookingClass, cabin, statusLabel,
+            date: `${day} ${mon}`, origin, dest,
+            originLabel: formatAirport(origin),
+            destLabel: formatAirport(dest),
+            dep, arr,
+            duration: dur ? dur.text : "",
+            nextDay: dur ? dur.nextDay : false
+          });
         }
       }
 
+      parsedTicketState = { segments, pax, pnrRef, ticketNo, baggage };
       countEl.textContent = `${segments.length} Flight${segments.length === 1 ? "" : "s"} Detected`;
 
       if (segments.length === 0) {
         outEl.textContent = "Koi valid flight segment detect nahi hua. Example format check karein:\n1. SV 805 Y 15JAN LHE JED HK1 0215 0545";
+        stripEl.classList.add("hidden");
+        renderQuote();
         return;
       }
 
-      const agency = document.getElementById("brandName").value || "Travel Agency";
-      let msg = lang === "roman"
-        ? `✈️ *Flight Itinerary — ${agency}*\n`
-        : `✈️ *Flight Itinerary — ${agency}*\n`;
+      stripEl.innerHTML = "";
+      const routeText = segments.map((s, i) => i === 0 ? `${s.origin} ➔ ${s.dest}` : s.dest).join(" ➔ ");
+      const chips = [
+        `🛫 ${routeText}`,
+        `💺 ${segments[0].cabin}`,
+        `✅ ${segments[0].statusLabel}`
+      ];
+      if (pnrRef) chips.push(`🔖 PNR: ${pnrRef}`);
+      if (ticketNo) chips.push(`🎫 TKT: ${ticketNo}`);
+      if (baggage && baggage !== "As per Airline Policy") chips.push(`🧳 ${baggage}`);
 
-      if (pax) {
-        msg += lang === "roman" ? `👤 *Passenger:* ${pax}\n` : `👤 *Passenger:* ${pax}\n`;
-      }
+      chips.forEach(c => {
+        const span = document.createElement("span");
+        span.className = "px-2.5 py-1 rounded-lg bg-white border border-amber-300/70 text-slate-800 shadow-sm";
+        span.textContent = c;
+        stripEl.appendChild(span);
+      });
+      stripEl.classList.remove("hidden");
+
+      const agency = document.getElementById("brandName").value || "Travel Agency";
+      let msg = `✈️ *Flight & Ticket Itinerary — ${agency}*\n`;
+
+      if (pax) msg += `👤 *Passenger:* ${pax}\n`;
+      if (pnrRef) msg += `🔖 *PNR Ref:* ${pnrRef}\n`;
+      if (ticketNo) msg += `🎫 *Ticket No:* ${ticketNo}\n`;
       msg += `──────────────────────\n`;
 
       segments.forEach((s, i) => {
+        const nextDayTag = s.nextDay ? " (+1 Day)" : "";
         if (lang === "roman") {
-          msg += `*Flight ${i + 1}:* ${s.airline} (${s.flightNo})\n`;
-          msg += `📅 *Date:* ${s.date}\n`;
-          msg += `🛫 *Route:* ${s.origin} ➔ ${s.dest}\n`;
-          msg += `🕒 *Time:* Departure ${s.dep} | Arrival ${s.arr}\n\n`;
+          msg += `*Flight ${i + 1}:* ${s.airline} (${s.flightNo}) • _${s.cabin}_\n`;
+          msg += `📅 *Date:* ${s.date} (${s.statusLabel})\n`;
+          msg += `🛫 *Route:* ${s.originLabel} ➔ ${s.destLabel}\n`;
+          msg += `🕒 *Time:* Departure ${s.dep} | Arrival ${s.arr}${nextDayTag}\n\n`;
         } else {
-          msg += `*Segment ${i + 1}:* ${s.airline} (${s.flightNo})\n`;
-          msg += `📅 *Date:* ${s.date}\n`;
-          msg += `🛫 *Sector:* ${s.origin} ➔ ${s.dest}\n`;
-          msg += `🕒 *Schedule:* Dep ${s.dep} — Arr ${s.arr}\n\n`;
+          msg += `*Segment ${i + 1}:* ${s.airline} (${s.flightNo}) • _${s.cabin}_\n`;
+          msg += `📅 *Date:* ${s.date} (${s.statusLabel})\n`;
+          msg += `🛫 *Sector:* ${s.originLabel} ➔ ${s.destLabel}\n`;
+          msg += `🕒 *Schedule:* Dep ${s.dep} — Arr ${s.arr}${nextDayTag}\n\n`;
         }
       });
 
+      if (baggage && baggage !== "As per Airline Policy") {
+        msg += `🧳 *Baggage:* ${baggage}\n`;
+      }
+
       outEl.textContent = msg.trim();
+
+      if (document.getElementById("autoSyncQuote").checked) {
+        syncTicketToQuotation(true);
+      } else {
+        renderQuote();
+      }
+    }
+
+    function syncTicketToQuotation(silent = false) {
+      const { segments, pax, pnrRef, ticketNo } = parsedTicketState;
+      if (!segments || segments.length === 0) {
+        if (!silent) showToast("Pehle valid PNR paste karein.");
+        return;
+      }
+
+      if (pax) {
+        document.getElementById("clientName").value = pax;
+      }
+
+      const routeCodes = segments.map((s, i) => i === 0 ? `${s.origin}-${s.dest}` : s.dest).join("-");
+      const dateSpan = segments.length > 1 ? `${segments[0].date} to ${segments[segments.length - 1].date}` : segments[0].date;
+      const airlineName = segments[0].airline;
+      const refSuffix = pnrRef ? ` • PNR: ${pnrRef}` : "";
+      const tktSuffix = ticketNo ? ` • TKT: ${ticketNo}` : "";
+      const autoDesc = `Air Ticket: ${airlineName} (${routeCodes}) • ${dateSpan}${refSuffix}${tktSuffix}`;
+
+      const existingIdx = quoteItems.findIndex(item => item.isAutoTicket);
+      if (existingIdx !== -1) {
+        quoteItems[existingIdx].desc = autoDesc;
+      } else {
+        quoteItems.unshift({ desc: autoDesc, amount: 145000, isAutoTicket: true });
+      }
+
+      renderQuote();
+      if (!silent) {
+        showToast("Ticket details Quotation Maker mein add ho gayi!");
+        switchTab("quote");
+      }
     }
 
     function copyPNROutput() {
       const text = document.getElementById("pnrOutput").textContent;
-      navigator.clipboard.writeText(text);
-      const btn = document.getElementById("copyPnrBtn");
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy WhatsApp Text"), 1500);
+      copyTextSafe(text, "Flight itinerary WhatsApp text copied!");
     }
 
     function calcMargin() {
@@ -446,12 +921,16 @@
       if (total <= 0) return;
       quoteItems.push({ desc: "Calculated Package / Service", amount: total });
       renderQuote();
+      showToast("Calculated amount quotation mein add ho gaya!");
     }
 
     function addQuoteItem() {
       const desc = document.getElementById("itemDesc").value.trim();
       const amount = parseFloat(document.getElementById("itemAmt").value);
-      if (!desc || isNaN(amount) || amount <= 0) return;
+      if (!desc || isNaN(amount) || amount <= 0) {
+        showToast("Valid description aur amount darj karein.");
+        return;
+      }
       quoteItems.push({ desc, amount });
       document.getElementById("itemDesc").value = "";
       document.getElementById("itemAmt").value = "";
@@ -464,7 +943,9 @@
     }
 
     function renderQuote() {
-      document.getElementById("previewAgency").textContent = document.getElementById("brandName").value;
+      const agencyName = document.getElementById("brandName").value || DEFAULT_BRAND.name;
+      document.getElementById("previewAgency").textContent = agencyName;
+      document.getElementById("previewFooterAgency").textContent = agencyName;
       document.getElementById("previewLicense").textContent = document.getElementById("brandLicense").value;
       document.getElementById("previewPhone").textContent = document.getElementById("brandPhone").value;
       document.getElementById("previewEmail").textContent = document.getElementById("brandEmail").value;
@@ -472,9 +953,12 @@
       document.getElementById("previewTitle").textContent = document.getElementById("quoteTitle").value || "Travel Quotation";
       document.getElementById("previewNote").textContent = document.getElementById("quoteNote").value;
 
-      const theme = document.getElementById("brandTheme").value;
+      const today = new Date();
+      document.getElementById("previewDate").textContent = `Issued: ${today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+
+      const theme = document.getElementById("brandTheme").value || "bg-slate-950";
       const header = document.getElementById("quoteHeader");
-      header.className = `p-6 text-white flex flex-wrap items-center justify-between gap-4 ${theme}`;
+      header.className = `p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4 relative overflow-hidden ${theme}`;
 
       const logoEl = document.getElementById("previewLogo");
       if (logoDataUrl) {
@@ -488,20 +972,83 @@
       tbody.innerHTML = "";
       let total = 0;
 
-      quoteItems.forEach((item, idx) => {
-        total += item.amount;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-2.5 pr-3 text-slate-800 font-medium">${item.desc}</td>
-          <td class="py-2.5 text-right font-semibold text-slate-900">PKR ${item.amount.toLocaleString()}</td>
-          <td class="py-2.5 text-right no-print">
-            <button onclick="removeQuoteItem(${idx})" class="text-rose-500 hover:text-rose-700 text-xs font-bold">✕</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      if (quoteItems.length === 0) {
+        const emptyTr = document.createElement("tr");
+        const emptyTd = document.createElement("td");
+        emptyTd.colSpan = 3;
+        emptyTd.className = "py-6 text-center text-xs text-slate-400 italic";
+        emptyTd.textContent = "No items added yet. Left side se items add karein.";
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      } else {
+        quoteItems.forEach((item, idx) => {
+          total += item.amount;
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-amber-50/30 transition-colors";
+
+          const tdDesc = document.createElement("td");
+          tdDesc.className = "py-3 pr-3 text-slate-800 font-medium";
+          tdDesc.textContent = item.desc;
+
+          const tdAmt = document.createElement("td");
+          tdAmt.className = "py-3 text-right font-semibold text-slate-900 tabular-nums";
+          tdAmt.textContent = `PKR ${item.amount.toLocaleString()}`;
+
+          const tdAction = document.createElement("td");
+          tdAction.className = "py-3 text-right no-print";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-50 transition";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", () => removeQuoteItem(idx));
+          tdAction.appendChild(delBtn);
+
+          tr.appendChild(tdDesc);
+          tr.appendChild(tdAmt);
+          tr.appendChild(tdAction);
+          tbody.appendChild(tr);
+        });
+      }
 
       document.getElementById("previewTotal").textContent = `PKR ${total.toLocaleString()}`;
+
+      // Render auto-synced flight details on quotation
+      const flightBlock = document.getElementById("quoteFlightBlock");
+      const flightRows = document.getElementById("quoteFlightRows");
+      const flightMeta = document.getElementById("quoteFlightMeta");
+      const showFlights = document.getElementById("includeFlightsOnQuote").checked;
+
+      if (showFlights && parsedTicketState.segments && parsedTicketState.segments.length > 0) {
+        const metaParts = [];
+        if (parsedTicketState.pnrRef) metaParts.push(`PNR: ${parsedTicketState.pnrRef}`);
+        if (parsedTicketState.ticketNo) metaParts.push(`TKT: ${parsedTicketState.ticketNo}`);
+        if (parsedTicketState.baggage && parsedTicketState.baggage !== "As per Airline Policy") {
+          metaParts.push(parsedTicketState.baggage);
+        }
+        flightMeta.textContent = metaParts.join("  •  ");
+        flightRows.innerHTML = "";
+
+        parsedTicketState.segments.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center justify-between gap-2 py-1 border-b border-slate-200/50 last:border-0";
+
+          const left = document.createElement("div");
+          left.className = "font-medium text-slate-800";
+          left.textContent = `${s.airline} (${s.flightNo}) — ${s.originLabel} ➔ ${s.destLabel}`;
+
+          const right = document.createElement("div");
+          right.className = "text-slate-600 tabular-nums";
+          right.textContent = `${s.date} • ${s.dep} – ${s.arr}${s.nextDay ? " (+1)" : ""} • ${s.cabin}`;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          flightRows.appendChild(row);
+        });
+
+        flightBlock.classList.remove("hidden");
+      } else {
+        flightBlock.classList.add("hidden");
+      }
     }
 
     function copyQuoteWhatsApp() {
@@ -525,8 +1072,7 @@
       if (note) lines += `\n_${note}_\n`;
       lines += `\n📞 Contact: ${phone}`;
 
-      navigator.clipboard.writeText(lines.trim());
-      alert("Quotation WhatsApp summary copy ho gayi hai!");
+      copyTextSafe(lines.trim(), "Quotation WhatsApp summary copied!");
     }
 
     function handleLogoUpload(e) {
@@ -536,22 +1082,107 @@
       reader.onload = () => {
         logoDataUrl = reader.result;
         renderQuote();
+        saveBranding(true);
       };
       reader.readAsDataURL(file);
     }
 
-    function saveBranding() {
-      renderQuote();
-      formatPNR();
-      const msg = document.getElementById("brandSavedMsg");
-      msg.classList.remove("hidden");
-      setTimeout(() => msg.classList.add("hidden"), 2000);
+    function loadSavedBranding() {
+      try {
+        const raw = localStorage.getItem("travelpro_vip_branding");
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.name) document.getElementById("brandName").value = data.name;
+        if (data.license) document.getElementById("brandLicense").value = data.license;
+        if (data.phone) document.getElementById("brandPhone").value = data.phone;
+        if (data.email) document.getElementById("brandEmail").value = data.email;
+        if (data.theme) document.getElementById("brandTheme").value = data.theme;
+        if (data.logo) logoDataUrl = data.logo;
+      } catch (e) {
+        // Ignore storage restrictions
+      }
     }
 
-    // Initial render
+    function saveBranding(silent = false) {
+      const payload = {
+        name: document.getElementById("brandName").value,
+        license: document.getElementById("brandLicense").value,
+        phone: document.getElementById("brandPhone").value,
+        email: document.getElementById("brandEmail").value,
+        theme: document.getElementById("brandTheme").value,
+        logo: logoDataUrl
+      };
+      try {
+        localStorage.setItem("travelpro_vip_branding", JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      renderQuote();
+      formatPNR();
+      if (!silent) {
+        const msg = document.getElementById("brandSavedMsg");
+        msg.classList.remove("hidden");
+        setTimeout(() => msg.classList.add("hidden"), 2000);
+        showToast("Agency branding saved!");
+      }
+    }
+
+    function resetBranding() {
+      document.getElementById("brandName").value = DEFAULT_BRAND.name;
+      document.getElementById("brandLicense").value = DEFAULT_BRAND.license;
+      document.getElementById("brandPhone").value = DEFAULT_BRAND.phone;
+      document.getElementById("brandEmail").value = DEFAULT_BRAND.email;
+      document.getElementById("brandTheme").value = DEFAULT_BRAND.theme;
+      logoDataUrl = "";
+      try {
+        localStorage.removeItem("travelpro_vip_branding");
+      } catch (e) {}
+      renderQuote();
+      formatPNR();
+      showToast("Branding reset to default.");
+    }
+
+    // Bind events
+    document.getElementById("tab-pnr").addEventListener("click", () => switchTab("pnr"));
+    document.getElementById("tab-quote").addEventListener("click", () => switchTab("quote"));
+    document.getElementById("tab-branding").addEventListener("click", () => switchTab("branding"));
+
+    document.getElementById("loadSampleBtn").addEventListener("click", loadSamplePNR);
+    document.getElementById("clearPnrBtn").addEventListener("click", clearPNR);
+    document.getElementById("copyPnrBtn").addEventListener("click", copyPNROutput);
+    document.getElementById("syncToQuoteBtn").addEventListener("click", () => syncTicketToQuotation(false));
+    document.getElementById("pnrInput").addEventListener("input", () => formatPNR(true));
+    document.getElementById("pnrPax").addEventListener("input", () => formatPNR(false));
+    document.getElementById("pnrRef").addEventListener("input", () => formatPNR(false));
+    document.getElementById("pnrTicketNo").addEventListener("input", () => formatPNR(false));
+    document.getElementById("pnrBaggage").addEventListener("change", () => formatPNR(false));
+    document.getElementById("pnrLang").addEventListener("change", () => formatPNR(false));
+    document.getElementById("includeFlightsOnQuote").addEventListener("change", renderQuote);
+
+    document.getElementById("calcForeign").addEventListener("input", calcMargin);
+    document.getElementById("calcRate").addEventListener("input", calcMargin);
+    document.getElementById("calcProfit").addEventListener("input", calcMargin);
+    document.getElementById("applyCalcBtn").addEventListener("click", applyCalcToItem);
+
+    document.getElementById("clientName").addEventListener("input", renderQuote);
+    document.getElementById("quoteTitle").addEventListener("input", renderQuote);
+    document.getElementById("quoteNote").addEventListener("input", renderQuote);
+    document.getElementById("addItemBtn").addEventListener("click", addQuoteItem);
+    document.getElementById("copyQuoteBtn").addEventListener("click", copyQuoteWhatsApp);
+    document.getElementById("printQuoteBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("brandLogoInput").addEventListener("change", handleLogoUpload);
+    document.getElementById("saveBrandBtn").addEventListener("click", () => saveBranding(false));
+    document.getElementById("resetBrandBtn").addEventListener("click", resetBranding);
+
+    // Initialize
+    loadSavedBranding();
     loadSamplePNR();
     calcMargin();
     renderQuote();
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
   </script>
 </body>
 </html>
