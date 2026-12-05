@@ -112,7 +112,7 @@
               <span class="w-2 h-2 rounded-full bg-amber-500"></span>
               <h2 class="text-base font-bold text-slate-900">Raw GDS PNR / Flight Lines</h2>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 pl-4">Sabre, Galileo, ya Amadeus lines paste karein</p>
+            <p class="text-xs text-slate-500 mt-0.5 pl-4">GDS lines ya kisi bhi Airline Email / E-Ticket PDF ka text paste karein</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="clearPnrBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
@@ -125,9 +125,9 @@
           </div>
         </div>
 
-        <textarea id="pnrInput" rows="10" placeholder="Example:
-1. PK 211 L 15JAN LHE DXB HK1 0930 1215
-2. SV 805 Y 20JAN JED LHE HK1 0145 0830"
+        <textarea id="pnrInput" rows="10" placeholder="GDS ya Airline Email/Ticket text paste karein, e.g.:
+1. SV 805 Y 15JAN LHE JED HK1 0215 0545
+ya plain text: SV-805 | 15 Jan 2026 | LHE to JED | 02:15 AM - 05:45 AM"
           class="w-full rounded-xl border border-slate-200 p-4 text-sm font-code focus:outline-none focus:ring-2 focus:ring-amber-500/60 focus:border-amber-500 bg-slate-50/80 text-slate-800 placeholder:text-slate-400 transition"></textarea>
 
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -175,6 +175,40 @@
             <span>PNR paste karte hi Quotation mein ticket details auto-add karein</span>
           </label>
         </div>
+
+        <!-- Direct Airline Manage Booking Launcher -->
+        <div class="mt-3.5 p-3.5 rounded-xl bg-slate-950 text-white border border-amber-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+              <span>Direct Airline PNR Check (Manage Booking)</span>
+            </span>
+            <span class="text-[10px] text-slate-400">PNR copy + Official Portal</span>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <select id="airlinePortalSelect" class="w-full sm:flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+              <option value="PK">PIA (Pakistan International)</option>
+              <option value="SV">Saudia Airlines</option>
+              <option value="PA">Airblue</option>
+              <option value="PF">AirSial</option>
+              <option value="9P">Fly Jinnah</option>
+              <option value="ER">SereneAir</option>
+              <option value="EK">Emirates</option>
+              <option value="QR">Qatar Airways</option>
+              <option value="EY">Etihad Airways</option>
+              <option value="FZ">flydubai</option>
+              <option value="XY">flynas</option>
+              <option value="G9">Air Arabia</option>
+              <option value="WY">Oman Air</option>
+              <option value="GF">Gulf Air</option>
+              <option value="TK">Turkish Airlines</option>
+            </select>
+            <button id="openAirlinePortalBtn" type="button" class="w-full sm:w-auto px-3.5 py-2 rounded-lg gold-gradient hover:brightness-95 text-slate-950 text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Check PNR Live</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Output Panel -->
@@ -220,7 +254,7 @@
             <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
             24h time automatically 12h AM/PM mein convert hota hai
           </span>
-          <span class="text-[11px] font-medium text-slate-400">14+ Airlines Supported</span>
+          <span class="text-[11px] font-medium text-slate-400">GDS + All Airlines Supported</span>
         </div>
       </div>
     </section>
@@ -518,6 +552,37 @@
       PC: "Pegasus Airlines"
     };
 
+    const AIRLINE_PORTALS = {
+      PK: "https://www.piac.com.pk/",
+      SV: "https://www.saudia.com/manage-booking",
+      PA: "https://www.airblue.com/reservations",
+      PF: "https://www.airsial.com/manage-reservation",
+      '9P': "https://www.flyjinnah.com/en/manage",
+      ER: "https://www.sereneair.com/",
+      EK: "https://www.emirates.com/english/manage-booking/",
+      QR: "https://www.qatarairways.com/en/manage-booking.html",
+      EY: "https://www.etihad.com/en-pk/manage",
+      FZ: "https://www.flydubai.com/en/book-and-manage/view-or-change-booking/",
+      XY: "https://www.flynas.com/en/manage-booking",
+      G9: "https://www.airarabia.com/en/manage",
+      WY: "https://www.omanair.com/en/manage-bookings",
+      GF: "https://www.gulfair.com/",
+      TK: "https://www.turkishairlines.com/en-be/flights/manage-booking/"
+    };
+
+    const TICKET_PREFIX_MAP = {
+      "214": "PK",
+      "065": "SV",
+      "176": "EK",
+      "157": "QR",
+      "607": "EY",
+      "141": "FZ",
+      "514": "G9",
+      "910": "WY",
+      "072": "GF",
+      "235": "TK"
+    };
+
     const AIRPORTS = {
       LHE: "Lahore",
       KHI: "Karachi",
@@ -699,6 +764,7 @@ TKT: 065-2481903412`;
       let detectedBag = "";
 
       const paxMatch = raw.match(/(?:^|\n)\s*(?:\d+\.\d*|NM\d)\s*([A-Z]+\/[A-Z ]+?)(?=\s+(?:MR|MRS|MS|MISS|MSTR|CHD|INF)(?=\s|\n|$)|\n|$)/im);
+      const plainPaxMatch = raw.match(/(?:Passenger|Name|Guest|Traveller)\s*[:\-]\s*([A-Z][A-Z\s\.]{2,40})(?=\n|$)/im);
       if (paxMatch) {
         const parts = paxMatch[1].trim().split("/");
         if (parts.length === 2) {
@@ -706,6 +772,8 @@ TKT: 065-2481903412`;
         } else {
           detectedPax = paxMatch[1].trim().toUpperCase();
         }
+      } else if (plainPaxMatch) {
+        detectedPax = plainPaxMatch[1].trim().replace(/\s+/g, " ").toUpperCase();
       }
 
       const refMatch = raw.match(/(?:RLOC|PNR|REF|BOOKING)\s*[:\-#]?\s*([A-Z0-9]{6})\b/i)
@@ -772,23 +840,43 @@ TKT: 065-2481903412`;
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const segments = [];
 
+      function normalizeTimeToken(tok) {
+        if (!tok) return "";
+        const clean = tok.trim().toUpperCase();
+        const ampmMatch = clean.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+        if (ampmMatch) {
+          let h = parseInt(ampmMatch[1], 10);
+          const m = ampmMatch[2];
+          if (ampmMatch[3] === "PM" && h < 12) h += 12;
+          if (ampmMatch[3] === "AM" && h === 12) h = 0;
+          return `${String(h).padStart(2, "0")}${m}`;
+        }
+        const colonMatch = clean.match(/^(\d{1,2}):(\d{2})$/);
+        if (colonMatch) {
+          return `${colonMatch[1].padStart(2, "0")}${colonMatch[2]}`;
+        }
+        if (/^\d{4}$/.test(clean)) return clean;
+        return "";
+      }
+
       for (const line of lines) {
-        const match = line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+([A-Z]{1,2})\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b([A-Z]{2})\d?\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i)
+        const gdsMatch = line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+([A-Z]{1,2})\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b([A-Z]{2})\d?\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i)
           || line.match(/\b([A-Z0-9]{2})\s*(\d{2,4})\s+([A-Z]{1,2})\s+(\d{1,2})([A-Z]{3})\s+([A-Z]{3})\s*([A-Z]{3})\b.*?\b(\d{4})\b.*?\b(\d{4})\b/i);
-        if (match) {
-          const hasStatus = match.length === 11;
-          const code = match[1].toUpperCase();
-          const flightNo = `${code}-${match[2]}`;
-          const bookingClass = match[3].toUpperCase();
+
+        if (gdsMatch) {
+          const hasStatus = gdsMatch.length === 11;
+          const code = gdsMatch[1].toUpperCase();
+          const flightNo = `${code}-${gdsMatch[2]}`;
+          const bookingClass = gdsMatch[3].toUpperCase();
           const cabin = CABIN_MAP[bookingClass] || "Economy Class";
-          const day = match[4];
-          const mon = MONTHS[match[5].toUpperCase()] || match[5].toUpperCase();
-          const origin = match[6].toUpperCase();
-          const dest = match[7].toUpperCase();
-          const statusCode = hasStatus ? match[8].toUpperCase() : "HK";
+          const day = gdsMatch[4];
+          const mon = MONTHS[gdsMatch[5].toUpperCase()] || gdsMatch[5].toUpperCase();
+          const origin = gdsMatch[6].toUpperCase();
+          const dest = gdsMatch[7].toUpperCase();
+          const statusCode = hasStatus ? gdsMatch[8].toUpperCase() : "HK";
           const statusLabel = STATUS_MAP[statusCode] || "Confirmed";
-          const depRaw = hasStatus ? match[9] : match[8];
-          const arrRaw = hasStatus ? match[10] : match[9];
+          const depRaw = hasStatus ? gdsMatch[9] : gdsMatch[8];
+          const arrRaw = hasStatus ? gdsMatch[10] : gdsMatch[9];
           const dep = to12Hour(depRaw);
           const arr = to12Hour(arrRaw);
           const dur = calcDurationText(depRaw, arrRaw);
@@ -802,6 +890,43 @@ TKT: 065-2481903412`;
             duration: dur ? dur.text : "",
             nextDay: dur ? dur.nextDay : false
           });
+          continue;
+        }
+
+        // Plain Airline Email / Portal / PDF format: e.g. SV-805 | 15 Jan 2026 | LHE to JED | 02:15 AM - 05:45 AM
+        const fltMatch = line.match(/\b([A-Z0-9]{2})[-\s]?(\d{2,4})\b/i);
+        const routeMatch = line.match(/\b([A-Z]{3})\s*(?:to|->|➔|–|-|\/)\s*([A-Z]{3})\b/i);
+        const dateMatch = line.match(/\b(\d{1,2})\s*[-\s]?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)(?:\s+\d{2,4})?\b/i);
+        const timeMatches = line.match(/\b\d{1,2}:\d{2}(?:\s*(?:AM|PM))?|\b\d{4}\b/gi) || [];
+        const validTimes = timeMatches.map(normalizeTimeToken).filter(t => /^\d{4}$/.test(t) && parseInt(t.slice(0,2),10) < 24 && parseInt(t.slice(2,4),10) < 60);
+
+        if (fltMatch && routeMatch) {
+          const code = fltMatch[1].toUpperCase();
+          if (AIRLINES[code] || Object.keys(AIRPORTS).includes(routeMatch[1].toUpperCase()) || Object.keys(AIRPORTS).includes(routeMatch[2].toUpperCase())) {
+            const flightNo = `${code}-${fltMatch[2]}`;
+            const origin = routeMatch[1].toUpperCase();
+            const dest = routeMatch[2].toUpperCase();
+            const dateStr = dateMatch ? `${dateMatch[1]} ${MONTHS[dateMatch[2].toUpperCase()] || dateMatch[2]}` : "Scheduled";
+            const depRaw = validTimes[0] || "";
+            const arrRaw = validTimes[1] || "";
+            const dep = depRaw ? to12Hour(depRaw) : "TBA";
+            const arr = arrRaw ? to12Hour(arrRaw) : "TBA";
+            const dur = (depRaw && arrRaw) ? calcDurationText(depRaw, arrRaw) : "";
+            const airline = AIRLINES[code] || code;
+            const isBiz = /business/i.test(line);
+            const isFirst = /first/i.test(line);
+            const cabin = isFirst ? "First Class" : (isBiz ? "Business Class" : "Economy Class");
+            segments.push({
+              airline, code, flightNo, bookingClass: isBiz ? "J" : "Y", cabin,
+              statusLabel: /waitlist/i.test(line) ? "Waitlist" : "Confirmed",
+              date: dateStr, origin, dest,
+              originLabel: formatAirport(origin),
+              destLabel: formatAirport(dest),
+              dep, arr,
+              duration: dur ? dur.text : "",
+              nextDay: dur ? dur.nextDay : false
+            });
+          }
         }
       }
 
@@ -863,6 +988,7 @@ TKT: 065-2481903412`;
 
       outEl.textContent = msg.trim();
 
+      syncAirlinePortalSelection();
       if (document.getElementById("autoSyncQuote").checked) {
         syncTicketToQuotation(true);
       } else {
@@ -899,6 +1025,36 @@ TKT: 065-2481903412`;
       if (!silent) {
         showToast("Ticket details Quotation Maker mein add ho gayi!");
         switchTab("quote");
+      }
+    }
+
+    function syncAirlinePortalSelection() {
+      const select = document.getElementById("airlinePortalSelect");
+      if (parsedTicketState.segments && parsedTicketState.segments.length > 0) {
+        const code = parsedTicketState.segments[0].code;
+        if (AIRLINE_PORTALS[code]) {
+          select.value = code;
+          return;
+        }
+      }
+      const tkt = document.getElementById("pnrTicketNo").value.trim();
+      const prefix = tkt.slice(0, 3);
+      if (TICKET_PREFIX_MAP[prefix] && AIRLINE_PORTALS[TICKET_PREFIX_MAP[prefix]]) {
+        select.value = TICKET_PREFIX_MAP[prefix];
+      }
+    }
+
+    function openAirlinePortal() {
+      const code = document.getElementById("airlinePortalSelect").value;
+      const url = AIRLINE_PORTALS[code];
+      const pnrRef = document.getElementById("pnrRef").value.trim().toUpperCase();
+      if (pnrRef) {
+        copyTextSafe(pnrRef, `PNR ${pnrRef} copied! Airline portal khul raha hai...`);
+      } else {
+        showToast("Airline Manage Booking portal khul raha hai...");
+      }
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
       }
     }
 
@@ -1151,6 +1307,8 @@ TKT: 065-2481903412`;
     document.getElementById("clearPnrBtn").addEventListener("click", clearPNR);
     document.getElementById("copyPnrBtn").addEventListener("click", copyPNROutput);
     document.getElementById("syncToQuoteBtn").addEventListener("click", () => syncTicketToQuotation(false));
+    document.getElementById("openAirlinePortalBtn").addEventListener("click", openAirlinePortal);
+    document.getElementById("pnrTicketNo").addEventListener("input", syncAirlinePortalSelection);
     document.getElementById("pnrInput").addEventListener("input", () => formatPNR(true));
     document.getElementById("pnrPax").addEventListener("input", () => formatPNR(false));
     document.getElementById("pnrRef").addEventListener("input", () => formatPNR(false));
